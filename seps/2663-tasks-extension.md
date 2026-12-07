@@ -301,7 +301,7 @@ type CreateTaskResult = Result & Task;
 }
 ```
 
-The embedded `task` is the seed state for the task, typically (though not necessarily) with `status: "working"`. The client uses `task.taskId` for all subsequent `tasks/get`, `tasks/update`, and `tasks/cancel` calls.
+The embedded `task` is the seed state for the task, typically with `status: "working"`. The initial `status` may have any valid [Task Status](#task-status) value, including `"completed"` or `"failed"`. The client uses `task.taskId` for all subsequent `tasks/get`, `tasks/update`, and `tasks/cancel` calls.
 
 A server **MUST NOT** return `CreateTaskResult` until the task is durably created — that is, until a `tasks/get` for the returned `taskId` would resolve. In eventually-consistent environments, the server **MUST** wait for consistency before responding. This requirement eliminates the need for clients to speculatively poll for task creation.
 
