@@ -88,6 +88,24 @@ export interface Task {
    * @format int
    */
   pollIntervalMs?: number;
+
+  /**
+   * The final result of the task. Present when `status` is "completed".
+   * Optional on `CreateTaskResult`; required on `CompletedTask`.
+   */
+  result?: { [key: string]: unknown };
+
+  /**
+   * Outstanding server-to-client requests. Present when `status` is "input_required".
+   * Optional on `CreateTaskResult`; required on `InputRequiredTask`.
+   */
+  inputRequests?: InputRequests;
+
+  /**
+   * The JSON-RPC error that caused the task to fail. Present when `status` is "failed".
+   * Optional on `CreateTaskResult`; required on `FailedTask`.
+   */
+  error?: JSONRPCErrorObject;
 }
 
 /* Detailed Task Variants */
