@@ -90,6 +90,30 @@ The following methods currently support task-augmented execution:
 
 This specification may be extended to support tasks over other request types in the future; implementations **SHOULD** be designed to accommodate additional request types in future revisions of this specification.
 
+### Tool-Level Task Support
+
+A server **MAY** advertise whether a tool is likely to return `CreateTaskResult` by including `taskSupport` in the tool's `_meta` in `tools/list`:
+
+```json
+{
+  "name": "generate_region_report",
+  "inputSchema": { "type": "object" },
+  "_meta": {
+    "io.modelcontextprotocol/tasks": {
+      "taskSupport": "optional"
+    }
+  }
+}
+```
+
+- `"forbidden"`: the server does not expect to return `CreateTaskResult` for this tool.
+- `"optional"`: the server may return either `CallToolResult` or `CreateTaskResult` for this tool.
+- `"required"`: the server expects to always return `CreateTaskResult` for this tool.
+
+When `taskSupport` is absent, clients **MUST NOT** infer anything about whether the tool may create tasks.
+
+`taskSupport` is a hint and does not change any other requirement of this extension. Clients **MUST** still handle either result shape for any supported request that declares the extension capability, and are not required to read `tools/list` before issuing `tools/call`. Servers **SHOULD** behave consistently with the declared value, but a client receiving a result that contradicts the hint **MUST NOT** treat it as a protocol error.
+
 ## Polymorphic Results
 
 A request that is eligible for task-augmentation may return one of two distinct result shapes — the request's standard result, or a `CreateTaskResult`. The discriminator is the `resultType` field on the result object:

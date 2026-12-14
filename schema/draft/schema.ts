@@ -348,3 +348,25 @@ export interface TaskSubscriptionAcknowledgedNotifications {
  * @category `tasks`
  */
 export type TasksExtensionCapability = Record<string, never>;
+
+/* Tool Metadata */
+
+/**
+ * Extension metadata a server MAY include in a `Tool` definition's
+ * `_meta["io.modelcontextprotocol/tasks"]`, as returned by `tools/list`.
+ *
+ * @category `tools/list`
+ */
+export interface TaskToolMeta {
+  /**
+   * A hint describing whether the server may return `CreateTaskResult` for
+   * this tool. Informational only: it does not change how clients issue
+   * `tools/call` or which result shapes they must handle. If absent, clients
+   * MUST NOT infer anything about whether the tool may create tasks.
+   *
+   * - `"forbidden"`: the server does not expect to return `CreateTaskResult`.
+   * - `"optional"`: the server may return either `CallToolResult` or `CreateTaskResult`.
+   * - `"required"`: the server expects to always return `CreateTaskResult`.
+   */
+  taskSupport?: "forbidden" | "optional" | "required";
+}

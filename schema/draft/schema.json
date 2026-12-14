@@ -1539,6 +1539,28 @@
         }
       }
     },
+    "TaskToolMeta": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "taskSupport": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forbidden"
+            },
+            {
+              "type": "string",
+              "const": "optional"
+            },
+            {
+              "type": "string",
+              "const": "required"
+            }
+          ]
+        }
+      }
+    },
     "TasksExtensionCapability": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
