@@ -145,6 +145,15 @@ interface Task {
    * the lifetime of a task.
    */
   pollIntervalMs?: number;
+
+  /** Final result. Present when `status` is "completed" (see Task Polling). */
+  result?: JSONObject;
+
+  /** Outstanding server-to-client requests. Present when `status` is "input_required". */
+  inputRequests?: InputRequests;
+
+  /** JSON-RPC error. Present when `status` is "failed". */
+  error?: JSONObject;
 }
 ```
 
@@ -295,7 +304,7 @@ type CreateTaskResult = Result & Task;
 }
 ```
 
-The embedded `task` is the seed state for the task, typically with `status: "working"`. The initial `status` may have any valid [Task Status](#task-status) value, including `"completed"` or `"failed"`. The client uses `task.taskId` for all subsequent `tasks/get`, `tasks/update`, and `tasks/cancel` calls.
+The embedded `task` is the seed state for the task, typically with `status: "working"`. The initial `status` may have any valid [Task Status](#task-status) value, including `"completed"` or `"failed"`. If a task's initial status is `"completed"`, `"input_required"`, or `"failed"`, the task **SHOULD** also carry the `result`/`inputRequests`/`error` field that status carries in `tasks/get` (see [Task Polling](#task-polling)). If the field is absent, the client **MUST** retrieve it with `tasks/get`. The client uses `task.taskId` for all subsequent `tasks/get`, `tasks/update`, and `tasks/cancel` calls.
 
 A server **MUST NOT** return `CreateTaskResult` until the task is durably created — that is, until a `tasks/get` for the returned `taskId` would resolve. In eventually-consistent environments, the server **MUST** wait for consistency before responding. This requirement eliminates the need for clients to speculatively poll for task creation.
 
